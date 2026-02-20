@@ -32,6 +32,7 @@ from transformers.utils import (
     to_py_obj,
     transpose,
 )
+from transformers.utils.generic import strtobool
 
 
 if is_torch_available():
@@ -349,3 +350,29 @@ class CanReturnTupleDecoratorTester(unittest.TestCase):
                 hasattr(module, "_is_top_level_module"),
                 f"Module `{name}` should not have `_is_top_level_module` attribute",
             )
+
+
+class StrtoboolTest(unittest.TestCase):
+    def test_true_values(self):
+        for val in ("y", "yes", "t", "true", "on", "1", "YES", "True", "ON"):
+            self.assertEqual(strtobool(val), 1)
+
+    def test_false_values(self):
+        for val in ("n", "no", "f", "false", "off", "0", "NO", "False", "OFF"):
+            self.assertEqual(strtobool(val), 0)
+
+    def test_invalid_string_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            strtobool("maybe")
+
+    def test_none_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            strtobool(None)
+
+    def test_non_string_int_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            strtobool(123)
+
+    def test_non_string_list_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            strtobool(["true"])
