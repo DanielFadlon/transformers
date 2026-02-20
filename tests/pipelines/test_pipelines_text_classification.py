@@ -195,3 +195,34 @@ class TextClassificationPipelineTests(unittest.TestCase):
             [{"label": ANY(str), "score": ANY(float)}],
         )
         self.assertTrue(outputs[0]["label"] in model.config.id2label.values())
+
+
+@require_torch
+class TextClassificationConfidenceThresholdTest(unittest.TestCase):
+    def test_confidence_threshold_filters_low_scores(self):
+        text_classifier = pipeline(
+            task="text-classification",
+            model="hf-internal-testing/tiny-random-distilbert",
+            framework="pt",
+        )
+        results = text_classifier("This is a test", top_k=None, confidence_threshold=0.99)
+        for r in results:
+            self.assertGreaterEqual(r["score"], 0.99)
+
+    def test_confidence_threshold_returns_all_when_zero(self):
+        text_classifier = pipeline(
+            task="text-classification",
+            model="hf-internal-testing/tiny-random-distilbert",
+            framework="pt",
+        )
+        all_results = text_classifier("This is a test", top_k=None, confidence_threshold=0.0)
+        self.assertGreater(len(all_results), 0)
+
+    def test_confidence_threshold_returns_empty_when_very_high(self):
+        text_classifier = pipeline(
+            task="text-classification",
+            model="hf-internal-testing/tiny-random-distilbert",
+            framework="pt",
+        )
+        results = text_classifier("This is a test", top_k=None, confidence_threshold=1.1)
+        self.assertEqual(results, [])
