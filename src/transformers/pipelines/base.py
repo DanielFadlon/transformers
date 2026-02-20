@@ -485,14 +485,16 @@ class PipelineDataFormat:
         Returns:
             [`~pipelines.PipelineDataFormat`]: The proper data format.
         """
-        if format == "json":
-            return JsonPipelineDataFormat(output_path, input_path, column, overwrite=overwrite)
-        elif format == "csv":
-            return CsvPipelineDataFormat(output_path, input_path, column, overwrite=overwrite)
-        elif format == "pipe":
-            return PipedPipelineDataFormat(output_path, input_path, column, overwrite=overwrite)
-        else:
-            raise KeyError(f"Unknown reader {format} (Available reader are json/csv/pipe)")
+        _FORMAT_REGISTRY: dict[str, type] = {
+            "json": JsonPipelineDataFormat,
+            "csv": CsvPipelineDataFormat,
+            "pipe": PipedPipelineDataFormat,
+        }
+        fmt_cls = _FORMAT_REGISTRY.get(format)
+        if fmt_cls is None:
+            supported = "/".join(_FORMAT_REGISTRY)
+            raise KeyError(f"Unknown reader {format} (Available readers are {supported})")
+        return fmt_cls(output_path, input_path, column, overwrite=overwrite)
 
 
 class CsvPipelineDataFormat(PipelineDataFormat):
