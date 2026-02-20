@@ -818,6 +818,13 @@ class PreTrainedConfig(PushToHubMixin, RotaryEmbeddingConfigMixin):
 
         return obj
 
+    @classmethod
+    def from_json_string(cls, json_string: str) -> "PreTrainedConfig":
+        """Instantiate a config from a JSON string, decoding special floats."""
+        config_dict = json.loads(json_string)
+        config_dict = cls._decode_special_floats(config_dict)
+        return cls(**config_dict)
+
     def __eq__(self, other):
         return isinstance(other, PreTrainedConfig) and (self.__dict__ == other.__dict__)
 
