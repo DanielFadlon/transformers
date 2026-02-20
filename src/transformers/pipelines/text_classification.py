@@ -11,20 +11,24 @@ if is_torch_available():
     from ..models.auto.modeling_auto import MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING_NAMES
 
 
-def sigmoid(_outputs):
-    return 1.0 / (1.0 + np.exp(-_outputs))
-
-
-def softmax(_outputs):
-    maxes = np.max(_outputs, axis=-1, keepdims=True)
-    shifted_exp = np.exp(_outputs - maxes)
-    return shifted_exp / shifted_exp.sum(axis=-1, keepdims=True)
-
-
 class ClassificationFunction(ExplicitEnum):
     SIGMOID = "sigmoid"
     SOFTMAX = "softmax"
     NONE = "none"
+
+
+def apply_activation(outputs, function_name):
+    """Apply the activation corresponding to *function_name* to *outputs*."""
+    if function_name == ClassificationFunction.SIGMOID:
+        return 1.0 / (1.0 + np.exp(-outputs))
+    elif function_name == ClassificationFunction.SOFTMAX:
+        maxes = np.max(outputs, axis=-1, keepdims=True)
+        shifted_exp = np.exp(outputs - maxes)
+        return shifted_exp / shifted_exp.sum(axis=-1, keepdims=True)
+    elif function_name == ClassificationFunction.NONE:
+        return outputs
+    else:
+        raise ValueError(f"Unrecognized function_name: {function_name}")
 
 
 @add_end_docstrings(
@@ -197,14 +201,7 @@ class TextClassificationPipeline(Pipeline):
         # To enable using fp16 and bf16
         outputs = outputs.float().numpy()
 
-        if function_to_apply == ClassificationFunction.SIGMOID:
-            scores = sigmoid(outputs)
-        elif function_to_apply == ClassificationFunction.SOFTMAX:
-            scores = softmax(outputs)
-        elif function_to_apply == ClassificationFunction.NONE:
-            scores = outputs
-        else:
-            raise ValueError(f"Unrecognized `function_to_apply` argument: {function_to_apply}")
+        scores = apply_activation(outputs, function_to_apply)
 
         if top_k == 1 and _legacy:
             return {"label": self.model.config.id2label[scores.argmax().item()], "score": scores.max().item()}
