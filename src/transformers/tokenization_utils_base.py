@@ -2283,7 +2283,12 @@ class PreTrainedTokenizerBase(PushToHubMixin):
         self, padding=False, truncation=None, max_length=None, pad_to_multiple_of=None, verbose=True, **kwargs
     ):
         """
-        Find the correct padding/truncation strategy
+        Find the correct padding/truncation strategy.
+
+        When both ``padding=True`` and ``truncation=True`` are set together with
+        ``return_overflowing_tokens=True``, padding is applied to the main (truncated)
+        encodings while overflow chunks retain their natural length. This avoids
+        semantically incorrect padding of overflow segments.
         """
 
         # Backward compatibility for previous behavior:
