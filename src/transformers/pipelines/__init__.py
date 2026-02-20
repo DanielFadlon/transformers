@@ -531,7 +531,8 @@ def pipeline(
             - `"text-to-audio"` (alias `"text-to-speech"` available): will return a [`TextToAudioPipeline`]:.
             - `"token-classification"` (alias `"ner"` available): will return a [`TokenClassificationPipeline`].
             - `"video-classification"`: will return a [`VideoClassificationPipeline`].
-            - `"visual-question-answering"`: will return a [`VisualQuestionAnsweringPipeline`].
+            - `"visual-question-answering"` (alias `"vqa"` available): will return a [`VisualQuestionAnsweringPipeline`].
+            - `"any-to-any"`: will return a [`AnyToAnyPipeline`].
             - `"zero-shot-classification"`: will return a [`ZeroShotClassificationPipeline`].
             - `"zero-shot-image-classification"`: will return a [`ZeroShotImageClassificationPipeline`].
             - `"zero-shot-audio-classification"`: will return a [`ZeroShotAudioClassificationPipeline`].
