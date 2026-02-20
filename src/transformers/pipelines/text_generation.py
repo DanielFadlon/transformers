@@ -135,6 +135,7 @@ class TextGenerationPipeline(Pipeline):
         prefix=None,
         handle_long_generation=None,
         stop_sequence=None,
+        stop_strings=None,
         truncation=None,
         max_length=None,
         continue_final_message=None,
@@ -193,6 +194,13 @@ class TextGenerationPipeline(Pipeline):
         if stop_sequence is not None:
             stop_sequence_ids = self.tokenizer.encode(stop_sequence, add_special_tokens=False)
             generate_kwargs["eos_token_id"] = stop_sequence_ids
+        if stop_strings is not None:
+            eos_ids = generate_kwargs.get("eos_token_id", [])
+            if isinstance(eos_ids, int):
+                eos_ids = [eos_ids]
+            for s in stop_strings:
+                eos_ids.extend(self.tokenizer.encode(s, add_special_tokens=False))
+            generate_kwargs["eos_token_id"] = eos_ids
         forward_params = generate_kwargs
         if self.assistant_model is not None:
             forward_params["assistant_model"] = self.assistant_model
