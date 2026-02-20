@@ -556,17 +556,19 @@ class TokenClassificationPipeline(ChunkPipeline):
         Args:
             entities (`dict`): The entities predicted by the pipeline.
         """
-        # Get the first entity in the entity group
         entity = entities[0]["entity"].split("-", 1)[-1]
         scores = np.nanmean([entity["score"] for entity in entities])
         tokens = [entity["word"] for entity in entities]
+
+        starts = [e["start"] for e in entities if e["start"] is not None]
+        ends = [e["end"] for e in entities if e["end"] is not None]
 
         entity_group = {
             "entity_group": entity,
             "score": np.mean(scores),
             "word": self.tokenizer.convert_tokens_to_string(tokens),
-            "start": entities[0]["start"],
-            "end": entities[-1]["end"],
+            "start": min(starts) if starts else None,
+            "end": max(ends) if ends else None,
         }
         return entity_group
 
