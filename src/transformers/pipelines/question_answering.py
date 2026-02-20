@@ -276,6 +276,7 @@ class QuestionAnsweringPipeline(ChunkPipeline):
         max_question_len=None,
         handle_impossible_answer=None,
         align_to_words=None,
+        no_answer_threshold=None,
         **kwargs,
     ):
         # Set defaults values
@@ -302,6 +303,8 @@ class QuestionAnsweringPipeline(ChunkPipeline):
             postprocess_params["handle_impossible_answer"] = handle_impossible_answer
         if align_to_words is not None:
             postprocess_params["align_to_words"] = align_to_words
+        if no_answer_threshold is not None:
+            postprocess_params["no_answer_threshold"] = no_answer_threshold
         return preprocess_params, {}, postprocess_params
 
     def __call__(self, **kwargs):
@@ -479,6 +482,7 @@ class QuestionAnsweringPipeline(ChunkPipeline):
         handle_impossible_answer=False,
         max_answer_len=15,
         align_to_words=True,
+        no_answer_threshold=None,
     ):
         min_null_score = 1000000  # large and positive
         answers = []
@@ -574,6 +578,8 @@ class QuestionAnsweringPipeline(ChunkPipeline):
         if handle_impossible_answer:
             answers.append({"score": min_null_score, "start": 0, "end": 0, "answer": ""})
         answers = sorted(answers, key=lambda x: x["score"], reverse=True)[:top_k]
+        if no_answer_threshold is not None:
+            answers = [a for a in answers if a["score"] >= no_answer_threshold]
         if len(answers) == 1:
             return answers[0]
         return answers

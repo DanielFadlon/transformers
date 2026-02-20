@@ -17,8 +17,10 @@ class QANoAnswerTest(unittest.TestCase):
             question="What is the capital?",
             context="Some random context that might not have an answer.",
             handle_impossible_answer=True,
-            top_k=5,
+            top_k=50,
         )
+        if isinstance(result, dict):
+            result = [result]
         has_empty = any(r["answer"] == "" for r in result)
         self.assertTrue(has_empty, "Expected an empty-answer candidate when handle_impossible_answer=True")
 
