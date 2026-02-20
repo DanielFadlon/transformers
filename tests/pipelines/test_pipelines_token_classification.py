@@ -1067,3 +1067,54 @@ class TokenClassificationArgumentHandlerTestCase(unittest.TestCase):
         # 0 sentences, 1 offset_mapping
         with self.assertRaises(TypeError):
             self.args_parser(offset_mapping=[[(0, 1), (1, 2)]])
+
+
+class GroupSubEntitiesTest(unittest.TestCase):
+    """Tests for group_sub_entities with discontinuous offset_mapping."""
+
+    def _make_entity(self, entity_label, score, word, start, end):
+        return {"entity": entity_label, "score": score, "word": word, "start": start, "end": end}
+
+    @require_torch
+    def test_group_sub_entities_discontinuous_offsets(self):
+        """When sub-entities have gaps between their offsets, the merged
+        entity's start/end must still equal the first token's start and
+        last token's end — not the other way around."""
+        tokenizer = AutoTokenizer.from_pretrained("hf-internal-testing/tiny-bert-for-token-classification")
+        pipe = TokenClassificationPipeline(
+            model=AutoModelForTokenClassification.from_pretrained(
+                "hf-internal-testing/tiny-bert-for-token-classification"
+            ),
+            tokenizer=tokenizer,
+        )
+
+        entities = [
+            self._make_entity("I-LOC", 0.9, "New", 0, 3),
+            self._make_entity("I-LOC", 0.8, "York", 5, 9),
+        ]
+        grouped = pipe.group_sub_entities(entities)
+
+        self.assertEqual(grouped["start"], 0)
+        self.assertEqual(grouped["end"], 9)
+        self.assertEqual(grouped["entity_group"], "LOC")
+
+    @require_torch
+    def test_group_sub_entities_with_none_offsets(self):
+        """group_sub_entities should handle entities whose start/end are None
+        (no offset mapping available) without crashing."""
+        tokenizer = AutoTokenizer.from_pretrained("hf-internal-testing/tiny-bert-for-token-classification")
+        pipe = TokenClassificationPipeline(
+            model=AutoModelForTokenClassification.from_pretrained(
+                "hf-internal-testing/tiny-bert-for-token-classification"
+            ),
+            tokenizer=tokenizer,
+        )
+
+        entities = [
+            self._make_entity("B-PER", 0.95, "John", None, None),
+            self._make_entity("I-PER", 0.85, "Doe", None, None),
+        ]
+        grouped = pipe.group_sub_entities(entities)
+        self.assertIsNone(grouped["start"])
+        self.assertIsNone(grouped["end"])
+        self.assertEqual(grouped["entity_group"], "PER")
