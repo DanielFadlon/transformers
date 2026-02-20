@@ -43,6 +43,7 @@ from .doc import (
 )
 from .generic import (
     ContextManagers,
+    DescriptiveEnum,
     ExplicitEnum,
     ModelOutput,
     PaddingStrategy,

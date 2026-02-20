@@ -40,7 +40,7 @@ from .dynamic_module_utils import custom_object_save
 from .utils import (
     CHAT_TEMPLATE_DIR,
     CHAT_TEMPLATE_FILE,
-    ExplicitEnum,
+    DescriptiveEnum,
     PaddingStrategy,
     PushToHubMixin,
     TensorType,
@@ -150,7 +150,7 @@ FULL_TOKENIZER_FILE = "tokenizer.json"
 _re_tokenizer_file = re.compile(r"tokenizer\.(.*)\.json")
 
 
-class TruncationStrategy(ExplicitEnum):
+class TruncationStrategy(DescriptiveEnum):
     """
     Possible values for the `truncation` argument in [`PreTrainedTokenizerBase.__call__`]. Useful for tab-completion in
     an IDE.

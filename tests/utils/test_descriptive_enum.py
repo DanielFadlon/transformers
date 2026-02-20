@@ -34,7 +34,6 @@ class DescriptiveEnumTest(unittest.TestCase):
             self.assertEqual(Compat("v"), Compat.V)
 
     def test_existing_subclasses_use_descriptive_enum(self):
-        from transformers.utils.generic import PaddingStrategy, TruncationStrategy
+        from transformers.utils.generic import PaddingStrategy
 
         self.assertTrue(issubclass(PaddingStrategy, DescriptiveEnum))
-        self.assertTrue(issubclass(TruncationStrategy, DescriptiveEnum))

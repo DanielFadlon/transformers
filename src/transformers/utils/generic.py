@@ -475,9 +475,9 @@ if _is_torch_available:
     )
 
 
-class ExplicitEnum(str, Enum):
+class DescriptiveEnum(str, Enum):
     """
-    Enum with more explicit error message for missing values.
+    Enum with more descriptive error message for missing values.
     """
 
     @classmethod
@@ -487,7 +487,10 @@ class ExplicitEnum(str, Enum):
         )
 
 
-class PaddingStrategy(ExplicitEnum):
+ExplicitEnum = DescriptiveEnum
+
+
+class PaddingStrategy(DescriptiveEnum):
     """
     Possible values for the `padding` argument in [`PreTrainedTokenizerBase.__call__`]. Useful for tab-completion in an
     IDE.
@@ -498,7 +501,7 @@ class PaddingStrategy(ExplicitEnum):
     DO_NOT_PAD = "do_not_pad"
 
 
-class TensorType(ExplicitEnum):
+class TensorType(DescriptiveEnum):
     """
     Possible values for the `return_tensors` argument in [`PreTrainedTokenizerBase.__call__`]. Useful for
     tab-completion in an IDE.
