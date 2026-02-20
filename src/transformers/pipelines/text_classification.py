@@ -84,7 +84,7 @@ class TextClassificationPipeline(Pipeline):
 
         self.check_model_type(MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING_NAMES)
 
-    def _sanitize_parameters(self, function_to_apply=None, top_k="", **tokenizer_kwargs):
+    def _sanitize_parameters(self, function_to_apply=None, top_k="", confidence_threshold=None, **tokenizer_kwargs):
         # Using "" as default argument because we're going to use `top_k=None` in user code to declare
         # "No top_k"
         preprocess_params = tokenizer_kwargs
@@ -100,6 +100,10 @@ class TextClassificationPipeline(Pipeline):
 
         if function_to_apply is not None:
             postprocess_params["function_to_apply"] = function_to_apply
+
+        if confidence_threshold is not None:
+            postprocess_params["confidence_threshold"] = confidence_threshold
+
         return preprocess_params, {}, postprocess_params
 
     def __call__(
@@ -175,7 +179,7 @@ class TextClassificationPipeline(Pipeline):
             model_inputs["use_cache"] = False
         return self.model(**model_inputs)
 
-    def postprocess(self, model_outputs, function_to_apply=None, top_k=1, _legacy=True):
+    def postprocess(self, model_outputs, function_to_apply=None, top_k=1, _legacy=True, confidence_threshold=None):
         # `_legacy` is used to determine if we're running the naked pipeline and in backward
         # compatibility mode, or if running the pipeline with `pipeline(..., top_k=1)` we're running
         # the more natural result containing the list.
@@ -216,4 +220,6 @@ class TextClassificationPipeline(Pipeline):
             dict_scores.sort(key=lambda x: x["score"], reverse=True)
             if top_k is not None:
                 dict_scores = dict_scores[:top_k]
+        if confidence_threshold is not None:
+            dict_scores = [d for d in dict_scores if d["score"] >= confidence_threshold]
         return dict_scores
