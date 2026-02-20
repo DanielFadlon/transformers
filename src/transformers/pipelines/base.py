@@ -1199,7 +1199,7 @@ class Pipeline(_ScikitCompat, PushToHubMixin):
         final_iterator = PipelineIterator(model_iterator, self.postprocess, postprocess_params)
         return final_iterator
 
-    def __call__(self, inputs, *args, num_workers=None, batch_size=None, **kwargs):
+    def __call__(self, inputs, *args, num_workers=None, batch_size=None, show_progress=False, **kwargs):
         if args:
             logger.warning(f"Ignoring args : {args}")
 
@@ -1252,6 +1252,10 @@ class Pipeline(_ScikitCompat, PushToHubMixin):
                 final_iterator = self.get_iterator(
                     inputs, num_workers, batch_size, preprocess_params, forward_params, postprocess_params
                 )
+                if show_progress and len(inputs) > 1:
+                    from tqdm.auto import tqdm
+
+                    final_iterator = tqdm(final_iterator, total=len(inputs), desc="Pipeline")
                 outputs = list(final_iterator)
                 return outputs
             else:
