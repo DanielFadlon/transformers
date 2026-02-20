@@ -58,8 +58,9 @@ def _get_default_logging_level():
     """
     env_level_str = os.getenv("TRANSFORMERS_VERBOSITY", None)
     if env_level_str:
-        if env_level_str in log_levels:
-            return log_levels[env_level_str]
+        env_level_lower = env_level_str.lower()
+        if env_level_lower in log_levels:
+            return log_levels[env_level_lower]
         else:
             logging.getLogger().warning(
                 f"Unknown option TRANSFORMERS_VERBOSITY={env_level_str}, "
