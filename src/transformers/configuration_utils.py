@@ -818,6 +818,21 @@ class PreTrainedConfig(PushToHubMixin, RotaryEmbeddingConfigMixin):
 
         return obj
 
+    def freeze(self):
+        """Prevent further attribute modifications on this config."""
+        object.__setattr__(self, "_frozen", True)
+
+    def unfreeze(self):
+        """Allow attribute modifications on this config again."""
+        object.__setattr__(self, "_frozen", False)
+
+    def __setattr__(self, name, value):
+        if getattr(self, "_frozen", False):
+            raise AttributeError(
+                f"Cannot set '{name}' — this config is frozen. Call .unfreeze() first."
+            )
+        super().__setattr__(name, value)
+
     def __eq__(self, other):
         return isinstance(other, PreTrainedConfig) and (self.__dict__ == other.__dict__)
 
