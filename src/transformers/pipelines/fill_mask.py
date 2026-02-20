@@ -122,7 +122,7 @@ class FillMaskPipeline(Pipeline):
         model_outputs["input_ids"] = model_inputs["input_ids"]
         return model_outputs
 
-    def postprocess(self, model_outputs, top_k=5, target_ids=None):
+    def postprocess(self, model_outputs, top_k=5, top_p=None, target_ids=None):
         # Cap top_k if there are targets
         if target_ids is not None and target_ids.shape[0] < top_k:
             top_k = target_ids.shape[0]
@@ -130,12 +130,22 @@ class FillMaskPipeline(Pipeline):
         outputs = model_outputs["logits"]
 
         masked_index = torch.nonzero(input_ids == self.tokenizer.mask_token_id, as_tuple=False).squeeze(-1)
-        # Fill mask pipeline supports only one ${mask_token} per sample
 
         logits = outputs[0, masked_index, :]
         probs = logits.softmax(dim=-1)
         if target_ids is not None:
             probs = probs[..., target_ids]
+
+        if top_p is not None:
+            sorted_probs, sorted_indices = torch.sort(probs, descending=True, dim=-1)
+            cumsum = torch.cumsum(sorted_probs, dim=-1)
+            # Keep at least one token (shift mask right so first token always survives)
+            mask = cumsum - sorted_probs <= top_p
+            sorted_probs[~mask] = 0.0
+            # Figure out how many to keep for topk
+            n_keep = mask.sum(dim=-1).max().item()
+            n_keep = max(n_keep, 1)
+            top_k = min(top_k, n_keep)
 
         values, predictions = probs.topk(top_k)
 
@@ -204,7 +214,7 @@ class FillMaskPipeline(Pipeline):
         target_ids = np.array(target_ids)
         return target_ids
 
-    def _sanitize_parameters(self, top_k=None, targets=None, tokenizer_kwargs=None):
+    def _sanitize_parameters(self, top_k=None, top_p=None, targets=None, tokenizer_kwargs=None):
         preprocess_params = {}
 
         if tokenizer_kwargs is not None:
@@ -218,6 +228,9 @@ class FillMaskPipeline(Pipeline):
 
         if top_k is not None:
             postprocess_params["top_k"] = top_k
+
+        if top_p is not None:
+            postprocess_params["top_p"] = top_p
 
         if self.tokenizer.mask_token_id is None:
             raise PipelineException(

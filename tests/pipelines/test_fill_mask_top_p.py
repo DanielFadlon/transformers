@@ -10,7 +10,6 @@ class FillMaskTopPTest(unittest.TestCase):
         self.fill_masker = pipeline(
             task="fill-mask",
             model="hf-internal-testing/tiny-random-BertForMaskedLM",
-            framework="pt",
         )
         self.mask_token = self.fill_masker.tokenizer.mask_token
 
