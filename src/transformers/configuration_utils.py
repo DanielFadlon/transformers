@@ -273,6 +273,36 @@ class PreTrainedConfig(PushToHubMixin, RotaryEmbeddingConfigMixin):
         self.id2label = {i: f"LABEL_{i}" for i in range(num_labels)}
         self.label2id = dict(zip(self.id2label.values(), self.id2label.keys()))
 
+    def _resolve_attr(self, name: str):
+        """Resolve an attribute name through ``attribute_map`` if defined."""
+        mapped = getattr(self, "attribute_map", {}).get(name, name)
+        return getattr(self, mapped, None) if hasattr(self, mapped) else getattr(self, name, None)
+
+    def validate(self) -> list[str]:
+        """Check for common misconfiguration patterns.
+
+        Returns a list of warning strings (empty when the config is valid).
+        """
+        warnings_list: list[str] = []
+
+        vocab_size = self._resolve_attr("vocab_size")
+        if vocab_size is not None and vocab_size <= 0:
+            warnings_list.append(f"vocab_size={vocab_size} is non-positive")
+
+        max_pos = self._resolve_attr("max_position_embeddings")
+        if max_pos is not None and max_pos <= 0:
+            warnings_list.append(f"max_position_embeddings={max_pos} is non-positive")
+
+        hidden_size = self._resolve_attr("hidden_size")
+        num_heads = self._resolve_attr("num_attention_heads")
+        if hidden_size is not None and num_heads is not None and num_heads > 0:
+            if hidden_size % num_heads != 0:
+                warnings_list.append(
+                    f"hidden_size={hidden_size} is not divisible by num_attention_heads={num_heads}"
+                )
+
+        return warnings_list
+
     @property
     def name_or_path(self) -> str | None:
         return getattr(self, "_name_or_path", None)
